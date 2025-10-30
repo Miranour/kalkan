@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # 1. Servis: PostgreSQL Veritabanı
+  postgres:
+    image: postgres:15-alpine
+    container_name: kalkan_db
+    ports:
+      - "5435:5432"   # Bilgisayarınızın 5435 portu -> Container'ın 5432 portuna
+    environment:
+      - POSTGRES_USER=kalkan_user
+      - POSTGRES_PASSWORD=kalkan_pass
+      - POSTGRES_DB=kalkan_db
+    volumes:
+      - kalkan-db-data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+
+  # 2. Servis: RabbitMQ Mesaj Kuyruğu
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: kalkan_mq
+    ports:
+      - "5674:5672"   # AMQP protokol portu
+      - "15674:15672" # Management UI portu
+    environment:
+      - RABBITMQ_DEFAULT_USER=kalkan_user
+      - RABBITMQ_DEFAULT_PASS=kalkan_pass
+
+# Volume tanımlamaları
+volumes:
+  kalkan-db-data:
